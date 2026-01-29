@@ -2,7 +2,7 @@
   "profiles": {
     "DISM GUI": {
       "commandName": "Project",
-      "workingDirectory": "C:\\Users\\Darius\\New folder",
+      "workingDirectory": "C:\\Users\\Ilya\\Downloads\\Compressed\\DISMGUI-193f38dd3d548e52679a74653f80050adf39ec35",
       "nativeDebugging": true
     }
   }

@@ -1,8 +1,7 @@
-﻿Public Class frmProgress
+﻿Public Class FrmProgress
     Dim Progress As Integer
-    
 
-    Private Sub frmProgress_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
+    Private Sub FrmProgress_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Timer1.Enabled = True
     End Sub
 

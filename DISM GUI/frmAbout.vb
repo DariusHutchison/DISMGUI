@@ -1,34 +1,76 @@
-﻿Public NotInheritable Class frmAbout
-
-    Private Sub AboutBox1_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
+﻿Public NotInheritable Class FrmAbout
+    Private Sub AboutBox1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         ' Set the title of the form.
-        Dim ApplicationTitle As String
-        If My.Application.Info.Title <> "" Then
-            ApplicationTitle = My.Application.Info.Title
+        Dim applicationTitle As String = String.Empty
+        Dim productName As String = String.Empty
+        Dim versionText As String = String.Empty
+        Dim copyrightText As String = String.Empty
+
+        ' Windows 6.1+ (Windows 7 and later)
+        If OperatingSystem.IsWindowsVersionAtLeast(6, 1) Then
+
+            If Not String.IsNullOrEmpty(My.Application.Info.Title) Then
+                applicationTitle = My.Application.Info.Title
+            Else
+                applicationTitle = IO.Path.GetFileNameWithoutExtension(My.Application.Info.AssemblyName)
+            End If
+
+            productName = My.Application.Info.ProductName
+            versionText = $"Version {My.Application.Info.Version}"
+            copyrightText = My.Application.Info.Copyright
+
         Else
-            ApplicationTitle = System.IO.Path.GetFileNameWithoutExtension(My.Application.Info.AssemblyName)
+            ' Platform-neutral fallback via reflection
+            Dim asm As Reflection.Assembly =
+                If(Reflection.Assembly.GetEntryAssembly(),
+                   Reflection.Assembly.GetExecutingAssembly())
+
+            ' Title
+            Dim titleAttr As Reflection.AssemblyTitleAttribute =
+                TryCast(Attribute.GetCustomAttribute(asm, GetType(Reflection.AssemblyTitleAttribute)),
+                        Reflection.AssemblyTitleAttribute)
+
+            If titleAttr IsNot Nothing AndAlso Not String.IsNullOrEmpty(titleAttr.Title) Then
+                applicationTitle = titleAttr.Title
+            Else
+                Dim asmName = asm.GetName().Name
+                applicationTitle = If(asmName IsNot Nothing,
+                                       IO.Path.GetFileNameWithoutExtension(asmName),
+                                       String.Empty)
+            End If
+
+            ' Product
+            Dim prodAttr As Reflection.AssemblyProductAttribute =
+                TryCast(Attribute.GetCustomAttribute(asm, GetType(Reflection.AssemblyProductAttribute)),
+                        Reflection.AssemblyProductAttribute)
+
+            productName = If(prodAttr IsNot Nothing AndAlso Not String.IsNullOrEmpty(prodAttr.Product),
+                             prodAttr.Product,
+                             applicationTitle)
+
+            ' Version
+            Dim ver = asm.GetName().Version
+            versionText = If(ver IsNot Nothing, $"Version {ver}", String.Empty)
+
+            ' Copyright
+            Dim copyAttr As Reflection.AssemblyCopyrightAttribute =
+                TryCast(Attribute.GetCustomAttribute(asm, GetType(Reflection.AssemblyCopyrightAttribute)),
+                        Reflection.AssemblyCopyrightAttribute)
+
+            copyrightText = If(copyAttr IsNot Nothing, copyAttr.Copyright, String.Empty)
         End If
-        Me.Text = String.Format("About {0}", ApplicationTitle)
-        ' Initialize all of the text displayed on the About Box.
-        ' TODO: Customize the application's assembly information in the "Application" pane of the project 
-        '    properties dialog (under the "Project" menu).
-        Me.LabelProductName.Text = My.Application.Info.ProductName
-        Me.LabelVersion.Text = String.Format("Version {0}", My.Application.Info.Version.ToString)
-        Me.LabelCopyright.Text = My.Application.Info.Copyright
-        'Me.LabelCompanyName.Text = My.Application.Info.CompanyName
-        'Me.TextBoxDescription.Text = My.Application.Info.Description
+
+        Text = $"About {applicationTitle}"
+        LabelProductName.Text = productName
+        LabelVersion.Text = versionText
+        LabelCopyright.Text = copyrightText
     End Sub
 
-    Private Sub OKButton_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles OKButton.Click
-        Me.Close()
+    Private Sub OKButton_Click(sender As Object, e As EventArgs) Handles OKButton.Click
+        Close()
     End Sub
 
-    Private Sub LabelProductName_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles LabelProductName.Click
-
+    Private Sub LabelProductName_Click(sender As Object, e As EventArgs) Handles LabelProductName.Click
     End Sub
 
-    
-    Private Sub LinkLabel1_LinkClicked(ByVal sender As System.Object, ByVal e As System.Windows.Forms.LinkLabelLinkClickedEventArgs) Handles LinkLabel1.LinkClicked
-        System.Diagnostics.Process.Start("http://mikecel79.wordpress.com")
-    End Sub
 End Class

@@ -1,5 +1,5 @@
 ﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
-Partial Class frmProgress
+Partial Class FrmProgress
     Inherits System.Windows.Forms.Form
 
     'Form overrides dispose to clean up the component list.
@@ -22,50 +22,50 @@ Partial Class frmProgress
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        Me.components = New System.ComponentModel.Container()
-        Me.Label1 = New System.Windows.Forms.Label()
-        Me.ProgressBar1 = New System.Windows.Forms.ProgressBar()
-        Me.Timer1 = New System.Windows.Forms.Timer(Me.components)
-        Me.SuspendLayout()
-        '
-        'Label1
-        '
-        Me.Label1.AutoSize = True
-        Me.Label1.Font = New System.Drawing.Font("Microsoft Sans Serif", 14.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.Label1.Location = New System.Drawing.Point(87, 9)
-        Me.Label1.Name = "Label1"
-        Me.Label1.Size = New System.Drawing.Size(279, 24)
-        Me.Label1.TabIndex = 0
-        Me.Label1.Text = "DISM is Running.  Please wait...."
-        '
-        'ProgressBar1
-        '
-        Me.ProgressBar1.Location = New System.Drawing.Point(13, 65)
-        Me.ProgressBar1.Name = "ProgressBar1"
-        Me.ProgressBar1.Size = New System.Drawing.Size(428, 23)
-        Me.ProgressBar1.Style = System.Windows.Forms.ProgressBarStyle.Marquee
-        Me.ProgressBar1.TabIndex = 1
-        '
-        'Timer1
-        '
-        '
-        'frmProgress
-        '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
-        Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(453, 148)
-        Me.ControlBox = False
-        Me.Controls.Add(Me.ProgressBar1)
-        Me.Controls.Add(Me.Label1)
-        Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog
-        Me.MaximizeBox = False
-        Me.MinimizeBox = False
-        Me.Name = "frmProgress"
-        Me.ShowIcon = False
-        Me.ShowInTaskbar = False
-        Me.Text = "DISM is Running"
-        Me.ResumeLayout(False)
-        Me.PerformLayout()
+        components = New ComponentModel.Container()
+        Label1 = New Label()
+        ProgressBar1 = New ProgressBar()
+        Timer1 = New Timer(components)
+        SuspendLayout()
+        ' 
+        ' Label1
+        ' 
+        Label1.AutoSize = True
+        Label1.Font = New Font("Microsoft Sans Serif", 14F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        Label1.Location = New Point(132, 48)
+        Label1.Margin = New Padding(4, 0, 4, 0)
+        Label1.Name = "Label1"
+        Label1.Size = New Size(272, 24)
+        Label1.TabIndex = 0
+        Label1.Text = "DISM is running.  Please wait...."
+        ' 
+        ' ProgressBar1
+        ' 
+        ProgressBar1.Location = New Point(15, 75)
+        ProgressBar1.Margin = New Padding(4, 3, 4, 3)
+        ProgressBar1.Name = "ProgressBar1"
+        ProgressBar1.Size = New Size(499, 27)
+        ProgressBar1.Style = ProgressBarStyle.Marquee
+        ProgressBar1.TabIndex = 1
+        ' 
+        ' frmProgress
+        ' 
+        AutoScaleDimensions = New SizeF(7F, 15F)
+        AutoScaleMode = AutoScaleMode.Font
+        ClientSize = New Size(528, 113)
+        ControlBox = False
+        Controls.Add(ProgressBar1)
+        Controls.Add(Label1)
+        FormBorderStyle = FormBorderStyle.FixedDialog
+        Margin = New Padding(4, 3, 4, 3)
+        MaximizeBox = False
+        MinimizeBox = False
+        Name = "frmProgress"
+        ShowIcon = False
+        ShowInTaskbar = False
+        Text = "DISM is running"
+        ResumeLayout(False)
+        PerformLayout()
 
     End Sub
     Friend WithEvents Label1 As System.Windows.Forms.Label
