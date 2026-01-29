@@ -1,4 +1,7 @@
+.editorconfig
 .vs
+.gitattributes
+BuildProcessTemplates
 DISM GUI/bin/**
 DISM GUI/obj/**
 DISM GUI/x64/**

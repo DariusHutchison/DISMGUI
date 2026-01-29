@@ -1,48 +1,47 @@
-﻿Imports Microsoft.Win32
+﻿Imports System.Text
 Imports System.ComponentModel
-Public Class frmMain
+Public Class FrmMain
     <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
     Public Property RedirectStandardOutput As Boolean
-    Dim strFolderName As String
-    Dim WIMMounted As Boolean = False
-    Dim strMountedImageLocation As String
-    Dim strIndex As String
-    Dim strWIM As String
-    Dim strOutput As String
-    Dim strDISMExitCode As String
+
     Dim blnDISMCommit As Boolean
-    Dim strDriverLocation As String
     Dim blnForceUnsigned As Boolean
-    Dim strDISMArguments As String
-    Dim strPackageLocation As String
-    Dim strLocation As String
     Dim blnIgnoreCheck As Boolean
+    Dim OnlineMode As Boolean = False
+    Dim strAppendIndex As String
+    Dim strCompression As String
     Dim strDelDriverLocation As String
+    Dim strDest As String
+    Dim strDISMArguments As String
+    Dim strDISMExitCode As String
+    Dim strDriverLocation As String
+    Dim strEdition As String
+    Dim strFeatureName As String
+    Dim strFolderName As String
+    Dim strIndex As String
+    Dim strLocation As String
+    Dim strMountedImageLocation As String
+    Dim strMSPFileName As String
+    Dim strName As String
+    Dim strOutput As String
+    Dim strPackageLocation As String
     Dim strPackageName As String
     Dim strPackagePath As String
-    Dim strFeatureName As String
-    Dim OnlineMode As Boolean = False
-    Dim strProductKey As String
-    Dim strEdition As String
-    Dim strXMLFileName As String
-    Dim strProductCode As String
     Dim strPatchCode As String
-    Dim strMSPFileName As String
+    Dim strProductCode As String
+    Dim strProductKey As String
     Dim strSource As String
-    Dim strDest As String
-    Dim strName As String
-    Dim strCompression As String
-    Dim strAppendIndex As String
+    Dim strWIM As String
+    Dim strXMLFileName As String
+    Dim WIMMounted As Boolean = False
 
+    ' Статический конструктор для регистрации провайдера кодировок
+    Shared Sub New()
+        ' Регистрируем провайдер кодовых страниц
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance)
+    End Sub
 
-
-
-
-
-
-
-
-    Private Sub btnOpenWIM_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnOpenWIM.Click
+    Private Sub BtnOpenWIM_Click(sender As Object, e As EventArgs) Handles btnOpenWIM.Click
         dlgOpenFile.InitialDirectory = "c:\"
         dlgOpenFile.Title = "Choose WIM file to Open"
         dlgOpenFile.Filter = ("WIM Files(*.wim)|*.wim|All Files (*.*)|*.*")
@@ -57,13 +56,13 @@ Public Class frmMain
 
     End Sub
 
-    Private Sub btnOpenMount_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnOpenMount.Click
+    Private Sub BtnOpenMount_Click(sender As Object, e As EventArgs) Handles btnOpenMount.Click
         dlgOpenFolder.ShowNewFolderButton = False
         dlgOpenFolder.RootFolder = Environment.SpecialFolder.MyComputer
         dlgOpenFolder.ShowDialog()
         Dim strFolderName As String = dlgOpenFolder.SelectedPath
-        Dim dirs As String() = System.IO.Directory.GetDirectories(strFolderName)
-        Dim files As String() = System.IO.Directory.GetFiles(strFolderName)
+        Dim dirs As String() = IO.Directory.GetDirectories(strFolderName)
+        Dim files As String() = IO.Directory.GetFiles(strFolderName)
         If dirs.Length = 0 AndAlso files.Length = 0 Then
             txtMount.Text = strFolderName
         Else
@@ -74,9 +73,7 @@ Public Class frmMain
         End If
     End Sub
 
-   
-
-    Private Sub btnMount_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnMount.Click
+    Private Sub BtnMount_Click(sender As Object, e As EventArgs) Handles btnMount.Click
         txtOutput.Text = ""
         If txtWIM.Text = "" Or txtMount.Text = "" Or cmbIndex.Text = "" Then
             MsgBox("You must select a WIM and folder first")
@@ -91,16 +88,14 @@ Public Class frmMain
             txtOutput.Text = strOutput
         End If
 
-
-
     End Sub
 
-    Private Sub AboutToolStripMenuItem_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles AboutToolStripMenuItem.Click
+    Private Sub AboutToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles AboutToolStripMenuItem.Click
         frmAbout.ShowDialog()
 
     End Sub
 
-    Private Sub frmMain_FormClosing(ByVal sender As Object, ByVal e As System.Windows.Forms.FormClosingEventArgs) Handles Me.FormClosing
+    Private Sub FrmMain_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
         If MessageBox.Show("Are you sure you want to exit?", "Exit?", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
             If WIMMounted = True Then
                 If MessageBox.Show("You currently have a WIM Mounted.  Do you want to dismount before exiting?", "WIM Mounted", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
@@ -119,11 +114,10 @@ Public Class frmMain
             e.Cancel = True
         End If
 
-       
+
     End Sub
 
-
-    Private Sub btnDismount_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnDismount.Click
+    Private Sub BtnDismount_Click(sender As Object, e As EventArgs) Handles btnDismount.Click
         strFolderName = txtMount.Text
         strIndex = cmbIndex.Text
         strWIM = txtWIM.Text
@@ -135,23 +129,22 @@ Public Class frmMain
 
     End Sub
 
-   
-    Private Sub btnOpenFolder_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnOpenFolder.Click
+    Private Sub BtnOpenFolder_Click(sender As Object, e As EventArgs) Handles btnOpenFolder.Click
         Dim OpenFolder As New Process
         Process.Start("explorer.exe", txtMount.Text)
     End Sub
 
-    Private Sub btnExit_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnExit.Click
-        Me.Close()
+    Private Sub BtnExit_Click(sender As Object, e As EventArgs) Handles btnExit.Click
+        Close()
     End Sub
-    
-    Private Sub OpenDISMLogToolStripMenuItem_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles OpenDISMLogToolStripMenuItem.Click
-        Dim strWinDir As String = System.Environment.GetEnvironmentVariable("windir")
+
+    Private Sub OpenDISMLogToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles OpenDISMLogToolStripMenuItem.Click
+        Dim strWinDir As String = Environment.GetEnvironmentVariable("windir")
         Dim OpenDISMLog As New Process
         Process.Start("Notepad.exe", strWinDir & "\Logs\DISM\dism.log")
     End Sub
 
-    Private Sub btnGetDrivers_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnGetDrivers.Click
+    Private Sub BtnGetDrivers_Click(sender As Object, e As EventArgs) Handles btnGetDrivers.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -164,7 +157,7 @@ Public Class frmMain
 
     End Sub
 
-    Private Sub BackgroundWorkerMount_DoWork(ByVal sender As System.Object, ByVal e As System.ComponentModel.DoWorkEventArgs) Handles BackgroundWorkerMount.DoWork
+    Private Sub BackgroundWorkerMount_DoWork(sender As Object, e As DoWorkEventArgs) Handles BackgroundWorkerMount.DoWork
         strDISMExitCode = ""
         'Mount WIM file
         Dim DISM As New Process()
@@ -172,22 +165,40 @@ Public Class frmMain
         DISM.StartInfo.RedirectStandardError = True
         DISM.StartInfo.UseShellExecute = False
         DISM.StartInfo.CreateNoWindow = True
-        DISM.StartInfo.FileName = "dism.exe"
+        DISM.StartInfo.FileName = "cmd.exe"
+
+        Dim cmdPath As String = Environment.GetEnvironmentVariable("ComSpec")
+        If String.IsNullOrEmpty(cmdPath) Then cmdPath = "cmd.exe"
+
+        DISM.StartInfo.FileName = cmdPath
+
         If chkMountReadOnly.Checked = True Then
-            DISM.StartInfo.Arguments = "/Mount-WIM /ReadOnly /WimFile:""" & strWIM & """" & " /index:""" & strIndex & " /MountDir:" & """" & strFolderName & """"
+            DISM.StartInfo.Arguments = "/c ""chcp 65001 >nul & dism.exe /Mount-WIM /ReadOnly /WimFile:""" & strWIM & """" & " /index:" & strIndex & " /MountDir:" & """" & strFolderName & """"""
         Else
-            DISM.StartInfo.Arguments = "/Mount-WIM /WimFile:""" & strWIM & """" & " /index:""" & strIndex & " /MountDir:" & """" & strFolderName & """"
+            DISM.StartInfo.Arguments = "/c ""chcp 65001 >nul & dism.exe /Mount-WIM /WimFile:""" & strWIM & """" & " /index:" & strIndex & " /MountDir:" & """" & strFolderName & """"""
         End If
 
-        strOutput = "Command line that ran is dism.exe " & DISM.StartInfo.Arguments
+        ' Устанавливаем кодировку UTF-8 для чтения вывода
+        DISM.StartInfo.StandardOutputEncoding = Encoding.UTF8
+        DISM.StartInfo.StandardErrorEncoding = Encoding.UTF8
+
+        ' Читаем вывод с использованием правильной кодировки
         DISM.Start()
-        strOutput = strOutput & vbCr & vbCr & DISM.StandardOutput.ReadToEnd()
+        Dim stdout As String = DISM.StandardOutput.ReadToEnd()
+        Dim stderr As String = DISM.StandardError.ReadToEnd()
+
+        strOutput = "Command line that ran is: " & DISM.StartInfo.FileName & " " & DISM.StartInfo.Arguments
+        strOutput = strOutput & vbCrLf & vbCrLf & "STDOUT:" & vbCrLf & stdout
+
+        If Not String.IsNullOrEmpty(stderr) Then
+            strOutput = strOutput & vbCrLf & vbCrLf & "STDERR:" & vbCrLf & stderr
+        End If
+
         DISM.WaitForExit()
-        'txtOutput.Text = output
-        strDISMExitCode = DISM.ExitCode
+        strDISMExitCode = DISM.ExitCode.ToString()
     End Sub
 
-    Private Sub BackgroundWorkerMount_RunWorkerCompleted(ByVal sender As Object, ByVal e As System.ComponentModel.RunWorkerCompletedEventArgs) Handles BackgroundWorkerMount.RunWorkerCompleted
+    Private Sub BackgroundWorkerMount_RunWorkerCompleted(sender As Object, e As RunWorkerCompletedEventArgs) Handles BackgroundWorkerMount.RunWorkerCompleted
         'Check to see if WIM mounted correctly
         If strDISMExitCode = "0" Then
             btnMount.Enabled = False
@@ -204,7 +215,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub BackgroundWorkerDisMount_DoWork(ByVal sender As System.Object, ByVal e As System.ComponentModel.DoWorkEventArgs) Handles BackgroundWorkerDisMount.DoWork
+    Private Sub BackgroundWorkerDisMount_DoWork(sender As Object, e As DoWorkEventArgs) Handles BackgroundWorkerDisMount.DoWork
         strDISMExitCode = ""
 
         If MessageBox.Show("Do you want to commit changes?", "WIM Mounted", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
@@ -213,30 +224,33 @@ Public Class frmMain
             blnDISMCommit = False
         End If
 
-
         Dim DISM As New Process()
         DISM.StartInfo.RedirectStandardOutput = True
         DISM.StartInfo.RedirectStandardError = True
         DISM.StartInfo.UseShellExecute = False
         DISM.StartInfo.CreateNoWindow = True
-        DISM.StartInfo.FileName = "dism.exe"
+        DISM.StartInfo.FileName = "cmd.exe"
+
+        ' Устанавливаем кодировку для чтения вывода
+        DISM.StartInfo.StandardOutputEncoding = Encoding.UTF8
+        DISM.StartInfo.StandardErrorEncoding = Encoding.UTF8
 
         If blnDISMCommit = True Then
-            DISM.StartInfo.Arguments = "/Unmount-wim /mountdir:""" & strFolderName & """ /commit"
-            strOutput = "Command line that ran is dism.exe " & DISM.StartInfo.Arguments
+            DISM.StartInfo.Arguments = "/c chcp 65001 >nul && dism.exe /Unmount-wim /mountdir:""" & strFolderName & """ /commit"
+            strOutput = "Command line that ran is: " & DISM.StartInfo.Arguments
             DISM.Start()
         Else
-            DISM.StartInfo.Arguments = "/Unmount-wim /mountdir:""" & strFolderName & """ /discard"
-            strOutput = "Command line that ran is dism.exe " & DISM.StartInfo.Arguments
+            DISM.StartInfo.Arguments = "/c chcp 65001 >nul && dism.exe /Unmount-wim /mountdir:""" & strFolderName & """ /discard"
+            strOutput = "Command line that ran is: " & DISM.StartInfo.Arguments
             DISM.Start()
         End If
 
-        strOutput = strOutput & vbCr & vbCr & DISM.StandardOutput.ReadToEnd()
+        strOutput = strOutput & vbCrLf & vbCrLf & DISM.StandardOutput.ReadToEnd()
         DISM.WaitForExit()
         strDISMExitCode = DISM.ExitCode
     End Sub
 
-    Private Sub BackgroundWorkerDisMount_RunWorkerCompleted(ByVal sender As Object, ByVal e As System.ComponentModel.RunWorkerCompletedEventArgs) Handles BackgroundWorkerDisMount.RunWorkerCompleted
+    Private Sub BackgroundWorkerDisMount_RunWorkerCompleted(sender As Object, e As RunWorkerCompletedEventArgs) Handles BackgroundWorkerDisMount.RunWorkerCompleted
         'Verify DIM was dismounted
         If strDISMExitCode = "0" Then
             btnMount.Enabled = True
@@ -249,16 +263,16 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnOpnDriverFolder_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnOpnDriverFolder.Click
+    Private Sub BtnOpnDriverFolder_Click(sender As Object, e As EventArgs) Handles btnOpnDriverFolder.Click
         txtDriverLocation.Text = OpenFolder()
     End Sub
 
-    Private Sub btnAddDriver_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnAddDriver.Click
+    Private Sub BtnAddDriver_Click(sender As Object, e As EventArgs) Handles btnAddDriver.Click
         If WIMMounted = False Then
-            MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
+            Dim unused = MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
             If txtDriverLocation.Text = "" Then
-                MessageBox.Show("You must specify a folder where your drivers are located.")
+                Dim unused1 = MessageBox.Show("You must specify a folder where your drivers are located.")
             Else
                 strDriverLocation = txtDriverLocation.Text
                 If chkForceUnsigned.Checked = True Then
@@ -269,7 +283,7 @@ Public Class frmMain
                     strDISMArguments = "/image:""" & strMountedImageLocation & """" & " /Add-Driver /driver:""" & strDriverLocation & """" & " "
                 End If
                 If chkRecurse.Checked = True Then
-                    strDISMArguments = strDISMArguments & "/recurse"
+                    strDISMArguments &= "/recurse"
                 Else
                     'Do Nothing
                 End If
@@ -280,36 +294,54 @@ Public Class frmMain
         txtOutput.Text = strOutput
     End Sub
 
-    Private Sub GetWIMInfoToolStripMenuItem_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles GetWIMInfoToolStripMenuItem.Click
+    Private Sub GetWIMInfoToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles GetWIMInfoToolStripMenuItem.Click
         strDISMArguments = "/Get-MountedWIMInfo"
         BackgroundWorkerDISMCommand.RunWorkerAsync(strDISMArguments)
         frmProgress.ShowDialog()
         txtOutput.Text = strOutput
     End Sub
 
-    Private Sub BackgroundWorkerDISMCommand_DoWork(ByVal sender As System.Object, ByVal e As System.ComponentModel.DoWorkEventArgs) Handles BackgroundWorkerDISMCommand.DoWork
+    Private Sub BackgroundWorkerDISMCommand_DoWork(sender As Object, e As System.ComponentModel.DoWorkEventArgs) Handles BackgroundWorkerDISMCommand.DoWork
         Dim strInput As String = e.Argument
         strDISMExitCode = ""
+
         Dim DISM As New Process()
-        DISM.StartInfo.RedirectStandardOutput = True
-        DISM.StartInfo.RedirectStandardError = True
-        DISM.StartInfo.UseShellExecute = False
-        DISM.StartInfo.CreateNoWindow = True
         DISM.StartInfo.FileName = "dism.exe"
         DISM.StartInfo.Arguments = strInput
-        strOutput = "Command line that ran is dism.exe " & DISM.StartInfo.Arguments
+        DISM.StartInfo.UseShellExecute = False
+        DISM.StartInfo.RedirectStandardOutput = True
+        DISM.StartInfo.RedirectStandardError = True
+        DISM.StartInfo.CreateNoWindow = True
+
+        ' OEM кодировка - работает с консольными приложениями
+        DISM.StartInfo.StandardOutputEncoding = Encoding.GetEncoding(866) ' OEM Russian
+        DISM.StartInfo.StandardErrorEncoding = Encoding.GetEncoding(866)
+
         DISM.Start()
-        strOutput = strOutput & vbCr & vbCr & DISM.StandardOutput.ReadToEnd()
+
+        Dim output As String = DISM.StandardOutput.ReadToEnd()
+        Dim errors As String = DISM.StandardError.ReadToEnd()
+
+        ' Простая замена: � на пробел
+        output = output.Replace("�", " ")
+
+        strOutput = "Command line that ran is: dism.exe " & strInput & vbCrLf & vbCrLf
+        strOutput &= output
+
+        If Not String.IsNullOrEmpty(errors) Then
+            strOutput = strOutput & vbCrLf & "Errors:" & vbCrLf & errors.Replace("�", " ")
+        End If
+
         DISM.WaitForExit()
-        strDISMExitCode = DISM.ExitCode
+        strDISMExitCode = DISM.ExitCode.ToString()
     End Sub
 
-    Private Sub BackgroundWorkerDISMCommand_RunWorkerCompleted(ByVal sender As Object, ByVal e As System.ComponentModel.RunWorkerCompletedEventArgs) Handles BackgroundWorkerDISMCommand.RunWorkerCompleted
+    Private Sub BackgroundWorkerDISMCommand_RunWorkerCompleted(sender As Object, e As RunWorkerCompletedEventArgs) Handles BackgroundWorkerDISMCommand.RunWorkerCompleted
         strDISMArguments = ""
         frmProgress.Close()
     End Sub
 
-    Private Sub CleanupWIMToolStripMenuItem_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles CleanupWIMToolStripMenuItem.Click
+    Private Sub CleanupWIMToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles CleanupWIMToolStripMenuItem.Click
         strDISMArguments = "/Cleanup-WIM"
         BackgroundWorkerDISMCommand.RunWorkerAsync(strDISMArguments)
         frmProgress.ShowDialog()
@@ -317,7 +349,7 @@ Public Class frmMain
     End Sub
 
 
-    Private Sub btnDisplayWIMInfo_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnDisplayWIMInfo.Click
+    Private Sub BtnDisplayWIMInfo_Click(sender As Object, e As EventArgs) Handles btnDisplayWIMInfo.Click
 
         If txtWIM.Text = "" Then
             MsgBox("You must select a WIM file first")
@@ -332,7 +364,7 @@ Public Class frmMain
     End Sub
 
 
-    Private Sub btnGetPackages_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnGetPackages.Click
+    Private Sub BtnGetPackages_Click(sender As Object, e As EventArgs) Handles btnGetPackages.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -344,11 +376,11 @@ Public Class frmMain
     End Sub
 
 
-    Private Sub btnOpenPackageFile_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnOpenPackageFile.Click
+    Private Sub BtnOpenPackageFile_Click(sender As Object, e As EventArgs) Handles btnOpenPackageFile.Click
         txtPackageFile.Text = OpenFolder()
     End Sub
 
-    Private Sub btnAddPackages_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnAddPackages.Click
+    Private Sub BtnAddPackages_Click(sender As Object, e As EventArgs) Handles btnAddPackages.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -385,7 +417,7 @@ Public Class frmMain
 
 
 
-    Private Sub btnGetAllDriverInfo_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnGetAllDriverInfo.Click
+    Private Sub BtnGetAllDriverInfo_Click(sender As Object, e As EventArgs) Handles btnGetAllDriverInfo.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -398,7 +430,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnDelDriver_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnDelDriver.Click
+    Private Sub BtnDelDriver_Click(sender As Object, e As EventArgs) Handles btnDelDriver.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -416,7 +448,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnRemovePackageName_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnRemovePackageName.Click
+    Private Sub BtnRemovePackageName_Click(sender As Object, e As EventArgs) Handles btnRemovePackageName.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -433,7 +465,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnRemovePackagePath_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnRemovePackagePath.Click
+    Private Sub BtnRemovePackagePath_Click(sender As Object, e As EventArgs) Handles btnRemovePackagePath.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -450,7 +482,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnGetFeatures_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnGetFeatures.Click
+    Private Sub BtnGetFeatures_Click(sender As Object, e As EventArgs) Handles btnGetFeatures.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -461,7 +493,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub chkEnablePkgName_CheckedChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles chkEnablePkgName.CheckedChanged
+    Private Sub ChkEnablePkgName_CheckedChanged(sender As Object, e As EventArgs) Handles chkEnablePkgName.CheckedChanged
         If chkEnablePkgName.Checked = True Then
             txtFeatPackageName.Enabled = True
         ElseIf chkEnablePkgName.Checked = False Then
@@ -470,7 +502,7 @@ Public Class frmMain
 
     End Sub
 
-    Private Sub chkEnablePkgPath_CheckedChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles chkEnablePkgPath.CheckedChanged
+    Private Sub ChkEnablePkgPath_CheckedChanged(sender As Object, e As EventArgs) Handles chkEnablePkgPath.CheckedChanged
         If chkEnablePkgPath.Checked = True Then
             txtFeatPackagePath.Enabled = True
         ElseIf chkEnablePkgPath.Checked = False Then
@@ -478,7 +510,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnEnableFeature_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnEnableFeature.Click
+    Private Sub BtnEnableFeature_Click(sender As Object, e As EventArgs) Handles btnEnableFeature.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
             Exit Sub
@@ -530,7 +562,7 @@ Public Class frmMain
         txtOutput.Text = strOutput
     End Sub
 
-    Private Sub btnDisableFeature_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnDisableFeature.Click
+    Private Sub BtnDisableFeature_Click(sender As Object, e As EventArgs) Handles btnDisableFeature.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
             Exit Sub
@@ -572,20 +604,20 @@ Public Class frmMain
         txtOutput.Text = strOutput
     End Sub
 
-    Private Sub CleanupImageToolStripMenuItem_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles CleanupImageToolStripMenuItem.Click
+    Private Sub CleanupImageToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles CleanupImageToolStripMenuItem.Click
         strDISMArguments = "/image:""" & strMountedImageLocation & """" & " /Cleanup-Image /RevertPendingActions"
         BackgroundWorkerDISMCommand.RunWorkerAsync(strDISMArguments)
         frmProgress.ShowDialog()
         txtOutput.Text = strOutput
     End Sub
 
-    Private Sub frmMain_Load(sender As System.Object, e As System.EventArgs) Handles MyBase.Load
+    Private Sub FrmMain_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         cmbIndex.Text = "1"
         cmbCompression.Text = "Fast"
         cmbApplyIndex.Text = "1"
     End Sub
 
-    Private Sub UseOnlineModeToolStripMenuItem_Click(sender As System.Object, e As System.EventArgs) Handles UseOnlineModeToolStripMenuItem.Click
+    Private Sub UseOnlineModeToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles UseOnlineModeToolStripMenuItem.Click
         If UseOnlineModeToolStripMenuItem.CheckState = CheckState.Checked Then
             OnlineMode = True
             btnMount.Enabled = False
@@ -597,7 +629,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btGetCurrentEdition_Click(sender As System.Object, e As System.EventArgs) Handles btGetCurrentEdition.Click
+    Private Sub BtGetCurrentEdition_Click(sender As Object, e As EventArgs) Handles btGetCurrentEdition.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -608,7 +640,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnGetTargetEditions_Click(sender As System.Object, e As System.EventArgs) Handles btnGetTargetEditions.Click
+    Private Sub BtnGetTargetEditions_Click(sender As Object, e As EventArgs) Handles btnGetTargetEditions.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -619,7 +651,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnSetProdKey_Click(sender As System.Object, e As System.EventArgs) Handles btnSetProdKey.Click
+    Private Sub BtnSetProdKey_Click(sender As Object, e As EventArgs) Handles btnSetProdKey.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
             Exit Sub
@@ -644,7 +676,7 @@ Public Class frmMain
         txtOutput.Text = strOutput
     End Sub
 
-    Private Sub btnSetEdition_Click(sender As System.Object, e As System.EventArgs) Handles btnSetEdition.Click
+    Private Sub BtnSetEdition_Click(sender As Object, e As EventArgs) Handles btnSetEdition.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
             Exit Sub
@@ -669,7 +701,7 @@ Public Class frmMain
 
     End Sub
 
-    Private Sub btnChooseUnAttend_Click(sender As System.Object, e As System.EventArgs) Handles btnChooseUnAttend.Click
+    Private Sub BtnChooseUnAttend_Click(sender As Object, e As EventArgs) Handles btnChooseUnAttend.Click
         dlgOpenXML.InitialDirectory = "c:\"
         dlgOpenXML.Title = "Choose Unattend XML file to Open"
         dlgOpenXML.Filter = ("XML Files(*.xml)|*.xml|All Files (*.*)|*.*")
@@ -683,7 +715,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnApplyUnattend_Click(sender As System.Object, e As System.EventArgs) Handles btnApplyUnattend.Click
+    Private Sub BtnApplyUnattend_Click(sender As Object, e As EventArgs) Handles btnApplyUnattend.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -703,7 +735,7 @@ Public Class frmMain
         txtOutput.Text = strOutput
     End Sub
 
-    Private Sub btnGetApps_Click(sender As System.Object, e As System.EventArgs) Handles btnGetApps.Click
+    Private Sub BtnGetApps_Click(sender As Object, e As EventArgs) Handles btnGetApps.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
         Else
@@ -714,7 +746,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnGetAppInfo_Click(sender As System.Object, e As System.EventArgs) Handles btnGetAppInfo.Click
+    Private Sub BtnGetAppInfo_Click(sender As Object, e As EventArgs) Handles btnGetAppInfo.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
             Exit Sub
@@ -738,7 +770,7 @@ Public Class frmMain
         txtOutput.Text = strOutput
     End Sub
 
-    Private Sub btnGetAppPatches_Click(sender As System.Object, e As System.EventArgs) Handles btnGetAppPatches.Click
+    Private Sub BtnGetAppPatches_Click(sender As Object, e As EventArgs) Handles btnGetAppPatches.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
             Exit Sub
@@ -763,7 +795,7 @@ Public Class frmMain
 
     End Sub
 
-    Private Sub btnGetAppPatchInfo_Click(sender As System.Object, e As System.EventArgs) Handles btnGetAppPatchInfo.Click
+    Private Sub BtnGetAppPatchInfo_Click(sender As Object, e As EventArgs) Handles btnGetAppPatchInfo.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
             Exit Sub
@@ -819,7 +851,7 @@ Public Class frmMain
 
     End Sub
 
-    Private Sub btnCheckAppPatch_Click(sender As System.Object, e As System.EventArgs) Handles btnCheckAppPatch.Click
+    Private Sub BtnCheckAppPatch_Click(sender As Object, e As EventArgs) Handles btnCheckAppPatch.Click
         If WIMMounted = False Then
             MessageBox.Show("No WIM is mounted.  You must mount a WIM before running this command.")
             Exit Sub
@@ -844,7 +876,7 @@ Public Class frmMain
 
     End Sub
 
-    Private Sub btnChooseMSP_Click(sender As System.Object, e As System.EventArgs) Handles btnChooseMSP.Click
+    Private Sub BtnChooseMSP_Click(sender As Object, e As EventArgs) Handles btnChooseMSP.Click
         dlgOpenMSP.InitialDirectory = "c:\"
         dlgOpenMSP.Title = "Choose Unattend XML file to Open"
         dlgOpenMSP.Filter = ("MSP Files(*.msp)|*.msp|All Files (*.*)|*.*")
@@ -858,7 +890,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnCreate_Click(sender As System.Object, e As System.EventArgs) Handles btnCreate.Click
+    Private Sub BtnCreate_Click(sender As Object, e As EventArgs) Handles btnCreate.Click
         If txtCaptureSource.Text = "" Then
             MessageBox.Show("You must select a source location.")
             Exit Sub
@@ -897,13 +929,13 @@ Public Class frmMain
         txtOutput.Text = strOutput
     End Sub
 
-    Private Sub btnCaptureSrc_Click(sender As System.Object, e As System.EventArgs) Handles btnCaptureSrc.Click
+    Private Sub BtnCaptureSrc_Click(sender As Object, e As EventArgs) Handles btnCaptureSrc.Click
         dlgOpenFolder.ShowNewFolderButton = False
         dlgOpenFolder.RootFolder = Environment.SpecialFolder.MyComputer
         dlgOpenFolder.ShowDialog()
         Dim strFolderName As String = dlgOpenFolder.SelectedPath
-        Dim dirs As String() = System.IO.Directory.GetDirectories(strFolderName)
-        Dim files As String() = System.IO.Directory.GetFiles(strFolderName)
+        Dim dirs As String() = IO.Directory.GetDirectories(strFolderName)
+        Dim files As String() = IO.Directory.GetFiles(strFolderName)
         If dirs.Length = 0 AndAlso files.Length = 0 Then
             If MessageBox.Show("You must choose a non-empty folder.") = DialogResult.OK Then
             Else
@@ -914,7 +946,7 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnCaptureDest_Click(sender As System.Object, e As System.EventArgs) Handles btnCaptureDest.Click
+    Private Sub BtnCaptureDest_Click(sender As Object, e As EventArgs) Handles btnCaptureDest.Click
         dlgOpenFile.InitialDirectory = "c:\"
         dlgOpenFile.Title = "Choose WIM file to Open"
         dlgOpenFile.Filter = ("WIM Files(*.wim)|*.wim|All Files (*.*)|*.*")
@@ -929,7 +961,7 @@ Public Class frmMain
 
     End Sub
 
-    Private Sub btnAppend_Click(sender As System.Object, e As System.EventArgs) Handles btnAppend.Click
+    Private Sub BtnAppend_Click(sender As Object, e As EventArgs) Handles btnAppend.Click
         If txtCaptureSource.Text = "" Then
             MessageBox.Show("You must select a source location.")
             Exit Sub
@@ -964,7 +996,7 @@ Public Class frmMain
 
     End Sub
 
-    Private Sub btnBrowseSource_Click(sender As System.Object, e As System.EventArgs) Handles btnBrowseSource.Click
+    Private Sub BtnBrowseSource_Click(sender As Object, e As EventArgs) Handles btnBrowseSource.Click
         dlgOpenFile.InitialDirectory = "c:\"
         dlgOpenFile.Title = "Choose WIM file to Open"
         dlgOpenFile.Filter = ("WIM Files(*.wim)|*.wim|All Files (*.*)|*.*")
@@ -978,13 +1010,13 @@ Public Class frmMain
         End If
     End Sub
 
-    Private Sub btnBrowseDest_Click(sender As System.Object, e As System.EventArgs) Handles btnBrowseDest.Click
+    Private Sub BtnBrowseDest_Click(sender As Object, e As EventArgs) Handles btnBrowseDest.Click
         dlgOpenFolder.ShowNewFolderButton = False
         dlgOpenFolder.RootFolder = Environment.SpecialFolder.MyComputer
         dlgOpenFolder.ShowDialog()
         Dim strFolderName As String = dlgOpenFolder.SelectedPath
-        Dim dirs As String() = System.IO.Directory.GetDirectories(strFolderName)
-        Dim files As String() = System.IO.Directory.GetFiles(strFolderName)
+        Dim dirs As String() = IO.Directory.GetDirectories(strFolderName)
+        Dim files As String() = IO.Directory.GetFiles(strFolderName)
         If dirs.Length = 0 AndAlso files.Length = 0 Then
             txtApplyDest.Text = strFolderName
         Else
@@ -996,7 +1028,7 @@ Public Class frmMain
 
     End Sub
 
-    Private Sub btnApply_Click(sender As System.Object, e As System.EventArgs) Handles btnApply.Click
+    Private Sub BtnApply_Click(sender As Object, e As EventArgs) Handles btnApply.Click
         If txtxApplySource.Text = "" Then
             MessageBox.Show("You must select a source WIM.")
             Exit Sub
@@ -1019,10 +1051,10 @@ Public Class frmMain
         End If
 
         strFolderName = txtApplyDest.Text
-        If strFolderName.EndsWith("\") Then
+        If strFolderName.EndsWith("\"c) Then
             'Do Nothing
         Else
-            strFolderName = strFolderName & "\"
+            strFolderName &= "\"
             txtApplyDest.Text = strFolderName
         End If
 
@@ -1032,9 +1064,9 @@ Public Class frmMain
 
 
         If chkApplyVerify.Checked = True Then
-            strDISMArguments = "/Apply-Image /ImageFile:""" & strSource & """" & " /index:""" & strAppendIndex & " /ApplyDir:" & strDest & """" & " /Verify"
+            strDISMArguments = "/Apply-Image /ImageFile:""" & strSource & """" & " /index:" & strAppendIndex & " /ApplyDir:" & strDest & """" & " /Verify"
         Else
-            strDISMArguments = "/Apply-Image /ImageFile:""" & strSource & """" & " /index:""" & strAppendIndex & " /ApplyDir:" & strDest & """" & ""
+            strDISMArguments = "/Apply-Image /ImageFile:""" & strSource & """" & " /index:" & strAppendIndex & " /ApplyDir:" & strDest & """" & ""
         End If
         BackgroundWorkerDISMCommand.RunWorkerAsync(strDISMArguments)
         frmProgress.ShowDialog()
